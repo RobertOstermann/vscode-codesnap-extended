@@ -1,12 +1,44 @@
 {
+  "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
-    "module": "commonjs",
-    "target": "ES2022",
-    "outDir": "out",
-    "lib": ["es2022"],
-    "sourceMap": true,
-    "rootDir": ".",
-    "forceConsistentCasingInFileNames": true
+    "target": "es2023",
+    "useDefineForClassFields": true,
+    "module": "preserve",
+    "lib": ["ES2023"],
+
+    /* Bundler mode (esbuild) */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "noEmit": true,
+
+    /* Linting */
+    "strict": true,
+    "allowJs": false,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": ["node", "vscode"],
+
+    /* Project Setup */
+    "paths": {
+      "@/*": ["./src/*"],
+      "~/*": ["./test/*"]
+    },
+
+    "plugins": [
+      /* Sort autocomplete suggestions */
+      {
+        "name": "ts-plugin-sort-import-suggestions",
+        "moveUpPatterns": ["@/", "\\.{1,2}/"], // Move local imports up
+        "moveDownPatterns": [] // Move less used imports down
+      }
+    ],
+    /* Type safety */
+    "noUncheckedIndexedAccess": true
   },
-  "exclude": ["node_modules", ".vscode-test", "examples", "webview"]
+  "include": ["src", "scripts", "test/**/*.ts", "vite.config.ts", "vitest.config.ts"],
+  "exclude": ["node_modules", "dist", ".claude", "webview"]
 }

@@ -1,0 +1,68 @@
+{
+  /* Editor */
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  /* Explorer */
+  "explorer.fileNesting.patterns": {
+    "eslint.config.js": "prettier.config.js, .prettierignore",
+    "vite.config.ts": "vitest.config.ts",
+    "tsconfig.json": ".editorconfig, tsconfig.*.json",
+    "README.md": "CHANGELOG.md"
+  },
+  /* Files */
+  "files.associations": {
+    ".prettierrc": "jsonc"
+  },
+  "files.exclude": {
+    "**/.claude": false
+  },
+  /* Search */
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/*.code-search": true,
+  },
+  "search.useIgnoreFiles": false,
+  /* Extensions */
+  // ESLint
+  "editor.codeActionsOnSave": ["source.fixAll.eslint"],
+  "eslint.format.enable": true,
+  // Git Prefix
+  // "gitPrefix.pattern": "(?:feature\\/RO_)?([^_]+).*",
+  // "gitPrefix.pattern": "(?:feature\\/RO_)?([^-]+-\\d+).*",
+  "gitPrefix.pattern": "(?:feature\\/RO_)?([^-]+-\\d+(?:-\\d+)*).*",
+  "gitPrefix.replacement": "$1 : ",
+  /* File Types */
+  // Javascript
+  "[javascript]": {
+    "editor.defaultColorDecorators": "always"
+  },
+  // Typescript
+  "[typescript]": {
+    "editor.defaultColorDecorators": "always"
+  },
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "js/ts.format.semicolons": "insert",
+  "js/ts.preferences.importModuleSpecifier": "non-relative",
+  "js/ts.preferences.includePackageJsonAutoImports": "on",
+  "js/ts.preferences.quoteStyle": "double",
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  // JSON
+  // "json.schemas": [
+  //   {
+  //     "fileMatch": ["src/assets/locales/**/language.json"],
+  //     "url": "./config/translations/language.schema.json"
+  //   },
+  //   {
+  //     "fileMatch": ["src/assets/locales/**/translation.json"],
+  //     "url": "./config/translations/translation.schema.json"
+  //   }
+  // ],
+  "[markdown]": {
+    "editor.wordWrap": "on"
+  },
+  /* Other */
+  "git.branchPrefix": "feature/RO_",
+  "npm.packageManager": "npm",
+  "better-todo-tree.tree.scanMode": "workspace"
+}

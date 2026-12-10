@@ -1,0 +1,8 @@
+# lock files
+package-lock.json
+
+# github files
+.github/CODEOWNERS
+
+# build output
+dist

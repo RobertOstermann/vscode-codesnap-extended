@@ -1,0 +1,48 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    /* Extension */
+    {
+      "label": "extension - build",
+      "type": "npm",
+      "script": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "extension - watch",
+      "type": "npm",
+      "script": "watch",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "esbuild",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^> vscode-codesnap-extended@",
+          "endsPattern": "Watching for changes"
+        }
+      },
+      "presentation": { "panel": "dedicated", "close": false }
+    },
+    {
+      "label": "extension - package",
+      "type": "shell",
+      "command": "npx @vscode/vsce package",
+      "problemMatcher": []
+    },
+    {
+      "label": "extension - publish",
+      "type": "shell",
+      "command": "npx @vscode/vsce publish",
+      "problemMatcher": []
+    },
+    /* Checks */
+    {
+      "label": "checks",
+      "type": "npm",
+      "script": "checks",
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "close": false }
+    }
+  ]
+}

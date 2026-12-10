@@ -1,54 +1,41 @@
-import {
-  Disposable,
-  ExtensionContext,
-  ViewColumn,
-  WebviewPanel,
-  window
-} from "vscode";
+import type { Disposable, WebviewPanel } from "vscode";
+import { ViewColumn, window } from "vscode";
 
-import CodeSnap from "./codeSnap";
+import type { CodeSnap } from "@/views/codeSnap";
 
+/** CodeSnap in an editor tab, opened with the `codesnap.start` command. */
 export class CodeSnapPanel {
-  public static currentPanel: CodeSnapPanel | undefined;
-  private readonly _panel: WebviewPanel;
-  private _disposables: Disposable[] = [];
+  private static current: CodeSnapPanel | undefined;
 
-  private constructor(panel: WebviewPanel, context: ExtensionContext) {
-    this._panel = panel;
-    this._panel.onDidDispose(() => this.dispose(), null, this._disposables);
-    this._panel.webview.html = CodeSnap.setupHtml(this._panel.webview, context);
-
-    CodeSnap.setupWebviewHooks(this._panel.webview, this._disposables);
+  private constructor(
+    private readonly panel: WebviewPanel,
+    private readonly attachment: Disposable,
+  ) {
+    panel.onDidDispose(() => this.dispose());
   }
 
-  public static render(context: ExtensionContext) {
-    if (CodeSnapPanel.currentPanel) {
-      CodeSnapPanel.currentPanel._panel.reveal(ViewColumn.One);
-    } else {
-      const panel = window.createWebviewPanel(
-        "showCodeSnap",
-        "CodeSnap",
-        ViewColumn.Beside,
-        {
-          enableScripts: true,
-          // retainContextWhenHidden: true
-        }
-      );
-
-      CodeSnapPanel.currentPanel = new CodeSnapPanel(panel, context);
+  public static render(codeSnap: CodeSnap) {
+    if (CodeSnapPanel.current) {
+      // Where the user put it, and without focus, like below
+      CodeSnapPanel.current.panel.reveal(undefined, true);
+      return;
     }
+
+    const panel = window.createWebviewPanel(
+      "showCodeSnap",
+      "CodeSnap",
+      // The editor keeps the focus, so that the copy command, which runs when
+      // the webview is ready, copies its selection
+      { viewColumn: ViewColumn.Beside, preserveFocus: true },
+      codeSnap.webviewOptions,
+    );
+    const attachment = codeSnap.attach(panel.webview, () => panel.visible);
+
+    CodeSnapPanel.current = new CodeSnapPanel(panel, attachment);
   }
 
-  public dispose() {
-    CodeSnapPanel.currentPanel = undefined;
-
-    this._panel.dispose();
-
-    while (this._disposables.length) {
-      const disposable = this._disposables.pop();
-      if (disposable) {
-        disposable.dispose();
-      }
-    }
+  private dispose() {
+    CodeSnapPanel.current = undefined;
+    this.attachment.dispose();
   }
 }

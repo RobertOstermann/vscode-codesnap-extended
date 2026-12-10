@@ -1,0 +1,280 @@
+@import "tailwindcss";
+@source "./**/*.tsx";
+
+/*
+ * The shadcn design tokens, taken from the VS Code theme, so the controls match
+ * the theme the user picked.
+ */
+:root {
+  --background: var(--vscode-editor-background);
+  --foreground: var(--vscode-editor-foreground);
+  --muted: color-mix(
+    in srgb,
+    var(--vscode-editor-foreground) 20%,
+    var(--vscode-editor-background)
+  );
+  --muted-foreground: var(--vscode-descriptionForeground);
+  --border: var(
+    --vscode-widget-border,
+    color-mix(in srgb, var(--vscode-editor-foreground) 25%, transparent)
+  );
+  --primary: var(--vscode-button-background);
+  --primary-foreground: var(--vscode-button-foreground);
+  --accent: var(--vscode-list-hoverBackground);
+  --ring: var(--vscode-focusBorder);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size, 13px);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The defaults, until the settings arrive; `App.tsx` sets them on `body` */
+html {
+  --ligatures: normal;
+  --font-features: normal;
+  --tab-size: 4;
+  --container-background: transparent;
+  --container-padding: 2rem;
+  --box-shadow: rgba(0, 0, 0, 0.55) 0px 20px 68px;
+  --window-border-radius: 10px;
+  --letter-spacing: 0;
+  --red-dot-background: #ff5f5a;
+  --yellow-dot-background: #ffbe2e;
+  --green-dot-background: #2aca44;
+}
+
+body {
+  margin: 0;
+  /* VS Code pads webviews */
+  padding: 0;
+  color: var(--foreground);
+}
+
+/* The snippet, which is what the image shows */
+
+#snippet-container {
+  width: max-content;
+  padding: var(--container-padding);
+  background: var(--container-background);
+  font-variant-ligatures: var(--ligatures);
+  font-feature-settings: var(--font-features);
+  tab-size: var(--tab-size);
+  user-select: none;
+}
+
+#window {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--window-border-radius);
+  box-shadow: var(--box-shadow);
+  overflow: hidden;
+  /* Drag the corner to wrap the lines */
+  resize: both;
+  width: max-content;
+  min-width: 100px;
+  padding: 18px;
+  background-color: var(--vscode-editor-background);
+}
+
+/*
+ * Only what the image has. Without the background there is no padding, and no
+ * shadow, which would fall outside the image.
+ */
+#snippet-container[data-transparent] {
+  background: transparent;
+}
+
+#snippet-container[data-target="window"] {
+  padding: 0;
+  background: transparent;
+}
+
+#snippet-container[data-target="window"] #window {
+  box-shadow: none;
+}
+
+/*
+ * Around the image, outside it: a grid where the image is transparent, such as
+ * the window's rounded corners, and a line at its edges. Clipped, because a
+ * shadow past the edges is not in the image.
+ */
+.image-frame {
+  overflow: clip;
+  outline: 1px dashed var(--border);
+  background: repeating-conic-gradient(var(--muted) 0 25%, transparent 0 50%)
+    0 0 / 16px 16px;
+}
+
+/* While snapping, no resize handle */
+.snapping #window {
+  resize: none;
+}
+
+/* While snapping, what is on one row stays on one row; see `snap.ts` */
+.snapping .one-row {
+  white-space: pre;
+}
+
+#navbar {
+  overflow: hidden;
+  margin-bottom: 15px;
+  text-align: center;
+  color: var(--vscode-editor-foreground);
+}
+
+#navbar[hidden],
+#mac-controls[hidden],
+#window-controls[hidden],
+#window-title[hidden] {
+  display: none;
+}
+
+#mac-controls {
+  display: flex;
+  float: left;
+  margin-top: 2px;
+}
+
+#window-controls {
+  display: flex;
+  float: right;
+  margin-top: 2px;
+}
+
+#window-title {
+  /* The width of the window controls, and a bit, so they don't overlap */
+  margin: 0 80px;
+}
+
+#snippet {
+  white-space: pre-wrap;
+  color: var(--vscode-editor-foreground);
+  background-color: var(--vscode-editor-background);
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+  font-weight: var(--vscode-editor-font-weight);
+  letter-spacing: calc(var(--letter-spacing) * 1px);
+}
+
+.dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.red {
+  background-color: var(--red-dot-background);
+}
+
+.yellow {
+  background-color: var(--yellow-dot-background);
+}
+
+.green {
+  background-color: var(--green-dot-background);
+}
+
+/* The lines, built by `renderSnippet` */
+
+.line {
+  display: flex;
+  cursor: pointer;
+}
+
+.line-number {
+  text-align: right;
+  color: var(--vscode-editorLineNumber-foreground);
+  margin-right: 18px;
+  width: var(--line-number-width);
+  white-space: nowrap;
+  flex: none;
+}
+
+.line-code {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.line-code > span > span {
+  display: inline-block;
+}
+
+.line-highlight,
+.line-highlight-git-add,
+.line-highlight-git-remove {
+  position: relative;
+}
+
+.line-highlight::before,
+.line-highlight-git-add::before,
+.line-highlight-git-remove::before {
+  position: absolute;
+  left: -0.75rem;
+  display: block;
+  height: 100%;
+  font-weight: 700;
+}
+
+.line-highlight {
+  background-color: rgb(125 211 252 / 0.2);
+}
+
+.line-highlight::before {
+  width: 0.25rem;
+  content: "";
+  background-color: rgb(14 165 233);
+}
+
+.line-highlight-git-add {
+  background-color: rgb(134 239 172 / 0.15);
+}
+
+.line-highlight-git-add::before {
+  color: rgb(134 239 172);
+  content: "+";
+}
+
+.line-highlight-git-remove {
+  background-color: rgb(252 165 165 / 0.15);
+}
+
+.line-highlight-git-remove::before {
+  color: rgb(239 68 68);
+  content: "-";
+}
+
+.line-number-highlight {
+  color: var(--vscode-editorLineNumber-activeForeground);
+}
+
+#flash-fx {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: whitesmoke;
+  transition: opacity 500ms ease;
+  opacity: 1;
+}

@@ -1,63 +1,37 @@
-import * as vscode from "vscode";
-
-import Variables from "./types/variables";
+import type { VariableName, Variables } from "@/helpers/types/variables";
+import { variableNames } from "@/helpers/types/variables";
 
 export const DEBOUNCE_TIME = 500;
 
-export default class Utilities {
-  public static interpolateString(command: string, variables: Variables): string {
-    const regex = /\$\{([^\}]+)\}/g; // eslint-disable-line no-useless-escape
-
-    const match = command.match(regex);
-    while (match?.length) {
-      const placeholder = match.pop();
-      const path = placeholder?.replace("${", "").replace("}", "");
-      if (path && placeholder) {
-        const variable: any = variables[path as keyof Variables];
-        if (variable) {
-          command = command.replace(placeholder, variable);
-        }
-      }
-    }
-
-    return command;
+export class Utilities {
+  /**
+   * Fills in the `${name}` variables. A known variable without a value becomes
+   * empty; an unknown one is kept, so a typo shows.
+   */
+  public static interpolateString(
+    template: string,
+    variables: Variables,
+  ): string {
+    // A function, so `$&` and the like in a value are not replacement patterns
+    return template.replace(/\$\{([^}]+)\}/g, (placeholder, name: string) =>
+      Utilities.isVariableName(name) ? (variables[name] ?? "") : placeholder,
+    );
   }
 
-  public static normalizePath(path: string, allowEscapes = false): string {
-    if (path === undefined) {
-      return path;
-    }
+  private static isVariableName(name: string): name is VariableName {
+    return (variableNames as readonly string[]).includes(name);
+  }
 
-    if (allowEscapes) {
-      return path.replace(/\\{2,}/g, "/");
-    }
-
+  public static normalizePath(path: string): string {
     return path.replace(/\\+/g, "/");
   }
 
-  public static debounce(fn: (...args: any[]) => void, ms: number) {
+  public static debounce(fn: () => void, ms: number) {
     let timeout: NodeJS.Timeout;
 
-    return (...args: any[]) => {
+    return () => {
       clearTimeout(timeout);
-      timeout = setTimeout(() => fn.apply(this, args), ms);
+      timeout = setTimeout(fn, ms);
     };
-  }
-
-  public static getUri(webview: vscode.Webview, extensionUri: vscode.Uri, pathList: string[]) {
-    return webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, ...pathList));
-  }
-
-  public static getNonce() {
-    let text = "";
-    const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    for (let i = 0; i < 32; i++) {
-      text += possible.charAt(Math.floor(Math.random() * possible.length));
-    }
-    return text;
-  }
-
-  public static async sleep(milliseconds: number) {
-    return new Promise(resolve => setTimeout(resolve, milliseconds));
   }
 }

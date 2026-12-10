@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    // EditorConfig for VS Code
+    "editorconfig.editorconfig",
+    // ESLint
+    "dbaeumer.vscode-eslint",
+    // Prettier
+    "esbenp.prettier-vscode"
+}

@@ -1,0 +1,39 @@
+name: 🚧 Code Quality
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+on: pull_request
+
+jobs:
+  checks:
+    name: Code Checks
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout
+      - uses: actions/checkout@v7
+
+      # Setup
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # Frontend
+      - name: TypeScript Check
+        run: npm run ts:check
+
+      - name: ESLint Check
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Audit
+        run: npm run audit
+        env:
+          # Keep in sync with `scripts/code-checks.ts`
+          IGNORED_VULNERABILITIES: ""

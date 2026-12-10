@@ -1,6 +1,52 @@
-out
+##################################################
+#################### general #####################
+##################################################
+.vscode/command_variables.json
+temp
+
+# claude
+CLAUDE.local.md
+.claude/skills/local-*/
+
+##################################################
+##################### client #####################
+##################################################
+
+# dependencies
 node_modules
-package-lock.json
-.vscode-test/
+.pnp
+.pnp.js
+
+# lock files (npm only)
+yarn.lock
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+
+# vscode
+.vscode/*
+!.vscode/recommended/
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# typescript
+*.tsbuildinfo
+
+# vscode extension
 *.vsix
-.DS_STORE
+.vscode-test/
+
+# production
+dist
+
+# local scratch files, may hold secrets
+temp/

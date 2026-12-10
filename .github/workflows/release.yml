@@ -1,0 +1,98 @@
+name: 🚀 Release
+
+# Nothing is published by pushing a tag alone:
+# - Pushing a tag like `v0.1.0` builds the `.vsix` and attaches it to a draft
+#   GitHub release.
+# - Publishing to the stores is a separate, manual run on a tag ("Run workflow" with
+#   `publish` ticked) and needs the `release` environment's approval.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to the VS Code Marketplace and Open VSX
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Read the version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          if [ "${GITHUB_REF_NAME}" != "v${{ steps.version.outputs.version }}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${{ steps.version.outputs.version }}"
+            exit 1
+          fi
+
+      - name: TypeScript Check
+        run: npm run ts:check
+
+      - name: ESLint Check
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Audit
+        run: npm run audit
+
+      - name: Package
+        run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies -o codesnap-extended.vsix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codesnap-extended-vsix
+          path: codesnap-extended.vsix
+          if-no-files-found: error
+
+      - name: Create a draft GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" codesnap-extended.vsix \
+            --draft --title "${GITHUB_REF_NAME}" \
+            --notes "See the [change log](CHANGELOG.md)."
+
+  publish:
+    name: Publish
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    # Add required reviewers to this environment in the repository settings.
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: codesnap-extended-vsix
+
+      - name: Publish to the VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath codesnap-extended.vsix
+
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx@1.4.0 publish codesnap-extended.vsix
